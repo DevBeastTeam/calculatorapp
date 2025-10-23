@@ -1,0 +1,240 @@
+import 'package:flutter/material.dart';
+
+class CalculatorPage extends StatefulWidget {
+  const CalculatorPage({super.key});
+
+  @override
+  State<CalculatorPage> createState() => _CalculatorPageState();
+}
+
+class _CalculatorPageState extends State<CalculatorPage> {
+  // 🧠 Variables
+  String firstInput = "";
+  String selectedOperator = "";
+  String secondInput = "";
+  String displayExpression = "";
+  String calculatedResult = "";
+
+  // 🔹 Handles all button presses
+  void handleButtonPress(String buttonValue) {
+    setState(() {
+      if (buttonValue == "C") {
+        firstInput = "";
+        secondInput = "";
+        selectedOperator = "";
+        displayExpression = "";
+        calculatedResult = "";
+      } else if (buttonValue == "DEL") {
+        if (selectedOperator.isEmpty) {
+          if (firstInput.isNotEmpty) {
+            firstInput = firstInput.substring(0, firstInput.length - 1);
+          }
+        } else {
+          if (secondInput.isNotEmpty) {
+            secondInput = secondInput.substring(0, secondInput.length - 1);
+          } else {
+            selectedOperator = "";
+          }
+        }
+
+        if (selectedOperator.isEmpty) {
+          displayExpression = firstInput;
+        } else {
+          displayExpression = "$firstInput $selectedOperator $secondInput";
+        }
+      } else if (buttonValue == "+" ||
+          buttonValue == "-" ||
+          buttonValue == "×" ||
+          buttonValue == "÷") {
+        if (firstInput.isNotEmpty && selectedOperator.isEmpty) {
+          selectedOperator = buttonValue;
+          displayExpression = "$firstInput $selectedOperator ";
+        }
+      } else if (buttonValue == "=") {
+        if (firstInput.isNotEmpty &&
+            secondInput.isNotEmpty &&
+            selectedOperator.isNotEmpty) {
+          double num1 = double.parse(firstInput);
+          double num2 = double.parse(secondInput);
+          double? resultValue;
+
+          if (selectedOperator == "+") {
+            resultValue = num1 + num2;
+          } else if (selectedOperator == "-") {
+            resultValue = num1 - num2;
+          } else if (selectedOperator == "×") {
+            resultValue = num1 * num2;
+          } else if (selectedOperator == "÷") {
+            resultValue = num2 != 0 ? num1 / num2 : double.nan;
+          }
+
+          if (resultValue != null && !resultValue.isNaN) {
+            calculatedResult = resultValue.toString();
+          } else {
+            calculatedResult = "Error";
+          }
+
+          displayExpression = calculatedResult;
+          firstInput = calculatedResult;
+          secondInput = "";
+          selectedOperator = "";
+        }
+      } else if (buttonValue == ".") {
+        if (selectedOperator.isEmpty) {
+          if (!firstInput.contains(".")) {
+            firstInput += ".";
+            displayExpression = firstInput;
+          }
+        } else {
+          if (!secondInput.contains(".")) {
+            secondInput += ".";
+            displayExpression = "$firstInput $selectedOperator $secondInput";
+          }
+        }
+      } else {
+        if (selectedOperator.isEmpty) {
+          firstInput += buttonValue;
+          displayExpression = firstInput;
+        } else {
+          secondInput += buttonValue;
+          displayExpression = "$firstInput $selectedOperator $secondInput";
+        }
+      }
+    });
+  }
+
+  // 🔘 Button Builder (Modern Rounded Glass Style)
+  Widget buildButton(String label, Color color, {double fontSize = 24}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.4),
+            blurRadius: 8,
+            spreadRadius: 1,
+            offset: const Offset(2, 3),
+          )
+        ],
+      ),
+      child: ElevatedButton(
+        onPressed: () => handleButtonPress(label),
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: fontSize,
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // 🧩 UI Layout
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF0D0D0D),
+      appBar: AppBar(
+        title: const Text(
+          "Calculator",
+          style: TextStyle(
+              fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white),
+        ),
+        centerTitle: true,
+        backgroundColor: Colors.black,
+        elevation: 8,
+        shadowColor: Colors.orangeAccent,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            // 🧮 Display Section
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(25),
+              decoration: BoxDecoration(
+                color: Colors.grey[900],
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.orangeAccent.withOpacity(0.2),
+                    blurRadius: 12,
+                    offset: const Offset(0, 5),
+                  )
+                ],
+              ),
+              alignment: Alignment.centerRight,
+              child: Text(
+                displayExpression,
+                maxLines: 2,
+                textAlign: TextAlign.right,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 42,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            const SizedBox(height: 30),
+
+            // 🔢 Buttons Grid (Modern Layout)
+            ...[
+              ["7", "8", "9", "÷"],
+              ["4", "5", "6", "×"],
+              ["1", "2", "3", "-"],
+              ["C", "0", ".", "+"],
+              ["DEL", "="],
+            ].map(
+              (row) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: row.map((btn) {
+                    Color btnColor;
+
+                    if (btn == "C") {
+                      btnColor = Colors.redAccent;
+                    } else if (btn == "DEL") {
+                      btnColor = Colors.blueAccent;
+                    } else if (btn == "=") {
+                      btnColor = Colors.greenAccent;
+                    } else if (btn == "+" ||
+                        btn == "-" ||
+                        btn == "×" ||
+                        btn == "÷") {
+                      btnColor = Colors.orangeAccent;
+                    } else {
+                      btnColor = Colors.white;
+                    }
+
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                        child: buildButton(btn, btnColor,
+                            fontSize: btn == "=" ? 26 : 22),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}
